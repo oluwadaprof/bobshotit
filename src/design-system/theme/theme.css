@@ -1,0 +1,222 @@
+@import 'tailwindcss';
+@import './font.css';
+@import './shapes.css';
+@import './occasions.css';
+
+@property --pen {
+  syntax: '<number>';
+  inherits: true;
+  initial-value: 1;
+}
+
+:root {
+  --gutter: 20px;
+  --grid-gap: 14px;
+  --header: 86px;
+}
+
+@media (width >= 48rem) {
+  :root {
+    --gutter: 32px;
+    --grid-gap: 20px;
+    --header: 100px;
+  }
+}
+
+@media (width >= 64rem) {
+  :root {
+    --gutter: 48px;
+    --grid-gap: 24px;
+    --header: 108px;
+  }
+}
+
+@theme inline {
+  --color-ground: var(--ground);
+  --color-ink: var(--ink);
+  --color-accent: var(--accent);
+  --color-support: var(--support);
+  --color-night: #08070a;
+  --color-paper: #f5f2f7;
+
+  --font-sans: 'Archivo', 'Helvetica Neue', Arial, sans-serif;
+
+  --spacing-gutter: var(--gutter);
+  --spacing-grid: var(--grid-gap);
+  --spacing-header: var(--header);
+
+  --radius-occasion: var(--corner);
+
+  --text-note: 15px;
+  --text-note--line-height: 1.4;
+  --text-body: 18px;
+  --text-body--line-height: 1.5;
+  --text-lead: clamp(18px, 1.6vw, 23px);
+  --text-lead--line-height: 1.4;
+  --text-subtitle: clamp(22px, 2vw, 28px);
+  --text-subtitle--line-height: 1.15;
+  --text-contact: clamp(28px, 3.4vw, 50px);
+  --text-contact--line-height: 1.15;
+  --text-title: clamp(38px, 4.8vw, 72px);
+  --text-title--line-height: 1;
+  --text-poster: clamp(60px, 11vw, 164px);
+  --text-poster--line-height: 0.96;
+
+  --animate-write: write 1.3s linear;
+  --animate-run: run 30s linear infinite;
+  --animate-bob: bob 5s ease-in-out infinite alternate;
+  --animate-hit: hit 0.5s cubic-bezier(0.34, 1.7, 0.5, 1);
+  --animate-flash: flash 1.6s ease-out both;
+  --animate-open: open var(--pace) var(--curve);
+
+  @keyframes write {
+    from {
+      --pen: 0;
+    }
+  }
+  @keyframes run {
+    to {
+      transform: translateX(-50%);
+    }
+  }
+  @keyframes bob {
+    from {
+      transform: translateY(14px) rotate(-3deg);
+    }
+  }
+  @keyframes hit {
+    from {
+      transform: scale(0.1);
+    }
+  }
+  @keyframes flash {
+    0% {
+      opacity: 0;
+    }
+    6%,
+    35% {
+      opacity: 1;
+    }
+    100% {
+      opacity: 0;
+    }
+  }
+  @keyframes open {
+    from {
+      opacity: 0;
+      transform: translateY(-10px);
+    }
+  }
+}
+
+@utility voice {
+  font-stretch: var(--voice-width);
+  font-weight: var(--voice-weight);
+  transition:
+    font-stretch var(--pace) var(--curve),
+    font-weight var(--pace) var(--curve);
+}
+
+@utility clip-shape {
+  clip-path: var(--shape);
+}
+
+@utility clip-frame {
+  clip-path: var(--shape-frame);
+}
+
+@utility motion-occasion {
+  transition-duration: var(--pace);
+  transition-timing-function: var(--curve);
+  transition-property:
+    clip-path, transform, translate, scale, rotate, width, margin, padding, flex-grow, filter,
+    border-radius, border-width, background-color, color;
+}
+
+@utility range-shape {
+  appearance: none;
+  height: 44px;
+  cursor: pointer;
+  background: linear-gradient(var(--ink), var(--ink)) center / 100% 3px no-repeat;
+
+  &::-webkit-slider-thumb {
+    appearance: none;
+    width: 36px;
+    height: 36px;
+    background: var(--accent);
+    clip-path: var(--shape);
+  }
+
+  &::-moz-range-thumb {
+    width: 36px;
+    height: 36px;
+    border: 0;
+    border-radius: 0;
+    background: var(--accent);
+    clip-path: var(--shape);
+  }
+}
+
+@utility pen-stroke {
+  fill: none;
+  stroke: #fff;
+  stroke-width: 40px;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-dasharray: 1 2;
+  stroke-dashoffset: calc(1.02 * clamp(0, (var(--to) - var(--pen)) / (var(--to) - var(--from)), 1));
+}
+
+@utility pen-dot {
+  --landed: clamp(0, (var(--pen) - 0.93) / 0.07, 1);
+  clip-path: var(--shape);
+  transform-box: fill-box;
+  transform-origin: center;
+  transform: scale(calc(var(--landed) * (1 + 3 * (1 - var(--landed)))));
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+  }
+
+  @media (width >= 64rem) and (pointer: fine) {
+    html:has([data-tripod]) {
+      scrollbar-width: none;
+    }
+
+    html:has([data-tripod])::-webkit-scrollbar {
+      display: none;
+    }
+  }
+
+  body {
+    overflow-x: clip;
+    background: var(--ground);
+    color: var(--ink);
+    font-family: var(--font-sans);
+    font-size: 18px;
+    line-height: 1.5;
+    transition:
+      background-color var(--pace) var(--curve),
+      color var(--pace) var(--curve);
+  }
+
+  :focus-visible {
+    outline: 3px solid var(--ink);
+    outline-offset: 4px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+
+    *,
+    *::before,
+    *::after {
+      animation: none !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+}

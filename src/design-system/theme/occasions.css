@@ -1,0 +1,71 @@
+[data-occasion='weddings'] {
+  --ground: #e9e1f0;
+  --ink: #35163f;
+  --accent: #8a4e9e;
+  --support: #c9a6da;
+  --voice-width: 125%;
+  --voice-weight: 200;
+  --corner: 999px;
+  --pace: 1.1s;
+  --curve: cubic-bezier(0.22, 0.8, 0.2, 1);
+}
+
+[data-occasion='events'] {
+  --ground: #07233f;
+  --ink: #eaf2fa;
+  --accent: #ffc46b;
+  --support: #2e6da4;
+  --voice-width: 100%;
+  --voice-weight: 500;
+  --corner: 24px;
+  --pace: 0.8s;
+  --curve: cubic-bezier(0.45, 0.05, 0.55, 0.95);
+}
+
+[data-occasion='official'] {
+  --ground: #e4e8ec;
+  --ink: #10151c;
+  --accent: #1059be;
+  --support: #aebbc8;
+  --voice-width: 88%;
+  --voice-weight: 600;
+  --corner: 0px;
+  --pace: 0.36s;
+  --curve: cubic-bezier(0.2, 0, 0, 1);
+}
+
+[data-occasion='birthdays'] {
+  --ground: #ffc526;
+  --ink: #2a1500;
+  --accent: #b0124c;
+  --support: #ff7096;
+  --voice-width: 118%;
+  --voice-weight: 800;
+  --corner: 999px;
+  --pace: 0.7s;
+  --curve: cubic-bezier(0.34, 1.45, 0.5, 1);
+}
+
+[data-occasion='parties'] {
+  --ground: #cf2a17;
+  --ink: #ffffff;
+  --accent: #ffd23a;
+  --support: #1fb5ba;
+  --voice-width: 75%;
+  --voice-weight: 900;
+  --corner: 28px;
+  --pace: 0.55s;
+  --curve: cubic-bezier(0.34, 1.7, 0.5, 1);
+}
+
+[data-occasion='raves'] {
+  --ground: #08070a;
+  --ink: #f5f2f7;
+  --accent: #c8f02a;
+  --support: #e23a22;
+  --voice-width: 62%;
+  --voice-weight: 900;
+  --corner: 0px;
+  --pace: 0.16s;
+  --curve: steps(4, end);
+}
