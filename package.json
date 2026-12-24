@@ -11,11 +11,12 @@
     "dev": "vite",
     "build": "vite build",
     "preview": "vite preview --port 8083",
-    "lint": "eslint \"src/**/*.{ts,tsx}\"",
+    "lint": "eslint \"{src,api,server}/**/*.{ts,tsx}\"",
     "typecheck": "tsc --noEmit -p tsconfig.json",
     "test": "jest",
     "format": "prettier --write \"**/*.{ts,tsx,css,json,md,mjs,mts}\"",
     "media": "node scripts/optimise-media.mjs",
+    "email-logos": "node scripts/build-email-logos.mjs",
     "shapes": "node scripts/build-shapes.mjs && prettier --write src/design-system/theme/shapes.css",
     "verify": "pnpm typecheck && pnpm lint && pnpm test && pnpm build"
   },

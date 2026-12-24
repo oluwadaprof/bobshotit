@@ -8,7 +8,7 @@ import { SoundBars } from './sound-bars';
 export const EventHero = () => (
   <LensHero
     occasion="events"
-    spotClassName="top-24 left-[max(6vw,calc(50vw-220px))] w-[min(88vw,440px)] md:top-26 md:right-[3vw] md:left-auto md:w-[min(46vw,680px)]"
+    spotClassName="top-24 left-[max(6vw,calc(50vw-220px))] w-[min(88vw,440px)] md:top-26 md:right-[2%] md:left-auto md:w-[min(46vw,680px)]"
     className="pb-32 md:min-h-[max(calc(min(46vw,680px)+240px),820px)]"
   >
     <Box className="px-gutter pt-[min(96vw,470px)] md:w-[52%] md:pt-[clamp(40px,9vw,130px)]">

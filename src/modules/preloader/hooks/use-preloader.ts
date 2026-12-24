@@ -1,11 +1,11 @@
 import { useEffect, useRef, useState } from 'react';
 
-import { prefersCalm } from '../../../lib/prefers-calm';
+import { isCalm } from '../../../lib/motion';
 import { criticalMedia, loadRemainingMedia, whenPageRendered } from '../lib/page-media';
 
-const WRITING_TIME = 1500;
+const WRITING_TIME = 1200;
 const LONGEST_WAIT = 8000;
-const OPENING_TIME = 750;
+const OPENING_TIME = 650;
 
 export type PreloaderPhase = 'loading' | 'opening' | 'done';
 
@@ -34,7 +34,7 @@ export const usePreloader = () => {
     const write = (now: number) => {
       const elapsed = now - start;
       const isLate = elapsed > LONGEST_WAIT;
-      const pen = prefersCalm() ? 1 : Math.min(1, elapsed / WRITING_TIME);
+      const pen = isCalm() ? 1 : Math.min(1, elapsed / WRITING_TIME);
       const progress = Math.min(pen, isLate ? 1 : loaded / total);
       signatureRef.current?.style.setProperty('--pen', progress.toFixed(3));
 

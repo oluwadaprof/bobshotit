@@ -14,7 +14,7 @@ export const RaveHero = () => {
     <LensHero
       occasion="raves"
       bpm={bpm}
-      spotClassName="top-28 left-[max(9vw,calc(50vw-210px))] w-[min(82vw,420px)] md:top-[clamp(120px,13vw,196px)] md:right-[6vw] md:left-auto md:w-[min(38vw,560px)]"
+      spotClassName="top-28 left-[max(9vw,calc(50vw-210px))] w-[min(82vw,420px)] md:top-[clamp(120px,13vw,196px)] md:right-[6%] md:left-auto md:w-[min(38vw,560px)]"
       className="flex flex-col pb-7 md:min-h-[calc(min(38vw,560px)+min(18vw,280px)+200px)]"
     >
       <Box className="px-gutter pt-[min(100vw,480px)] md:w-[42%] md:pt-8">

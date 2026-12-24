@@ -61,9 +61,7 @@ export const DateField = React.forwardRef<HTMLButtonElement, DateFieldProps>(
             )}
             {...props}
           >
-            <Span className={cn('truncate', !value && 'opacity-70')}>
-              {formatLongDate(value) || placeholder}
-            </Span>
+            <Span className="truncate">{formatLongDate(value) || placeholder}</Span>
             <Shape className="w-6 bg-ink group-hover/date:bg-accent group-data-[state=open]/date:rotate-45 group-data-[state=open]/date:bg-accent" />
           </button>
         </PopoverTrigger>

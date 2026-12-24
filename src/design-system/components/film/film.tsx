@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 
+import { useCalm } from '../../../hooks/use-calm';
 import { useInView } from '../../../hooks/use-in-view';
-import { prefersCalm } from '../../../lib/prefers-calm';
 import { Box, Button, fallbackSource, Figure, type PhotoName } from '../../primitives';
 import { cn } from '../../utils';
 
@@ -18,7 +18,10 @@ export interface FilmProps {
 export const Film = ({ name, label, className, windowClassName, filmClassName }: FilmProps) => {
   const videoRef = useRef<HTMLVideoElement>(null);
   const isInView = useInView(videoRef);
-  const [isPlaying, setIsPlaying] = useState(() => !prefersCalm());
+  const isCalm = useCalm();
+  const [isPlaying, setIsPlaying] = useState(!isCalm);
+
+  useEffect(() => setIsPlaying(!isCalm), [isCalm]);
 
   useEffect(() => {
     const video = videoRef.current;

@@ -33,23 +33,15 @@ export const StudioPortraits = () => (
       </Columns>
     </Box>
     <Columns className="items-end">
-      <Stack className="mb-3 gap-4 md:col-span-3 md:mb-0 md:self-start">
+      <Stack className="mb-3 gap-4 md:col-span-4 md:mb-0 md:self-start">
         <Heading as="h2">One stool, one light</Heading>
         <Text size="lead">Portraits for profiles, passes and programmes.</Text>
       </Stack>
-      <Figure className="group/frame md:col-span-5">
+      <Figure className="group/frame md:col-span-7 md:col-start-6">
         <PhotoFrame
           name="studio-lean"
           alt="Woman in a blue gele and black dress leaning on a white box in front of a red sunburst"
-          sizes="(min-width: 768px) 40vw, 92vw"
-        />
-      </Figure>
-      <Figure className="group/frame md:col-span-4">
-        <PhotoFrame
-          name="portrait-white"
-          alt="Smiling man in a white shirt and checked tie on a stool"
-          ratio={0.8}
-          sizes="(min-width: 768px) 32vw, 92vw"
+          sizes="(min-width: 768px) 56vw, 92vw"
         />
       </Figure>
     </Columns>

@@ -26,6 +26,8 @@ Every path must serve `index.html`, so turn on single-page-app fallback wherever
 media/                  Original photos and films
 public/media/           What the site serves, made by `pnpm media`
 scripts/                Media optimiser and silhouette generator
+api/                    The Vercel function that receives bookings
+server/booking/         The booking email
 src/
   constants/            Occasions, contact details, routes
   design-system/
@@ -44,9 +46,30 @@ src/
 - **Occasion colours, type and motion:** `src/design-system/theme/occasions.css`
 - **Photos:** put the original in `media/photos`, run `pnpm media`, then use its file name in
   `<Photo name="…" />`. TypeScript knows every name. Films also need `ffmpeg`.
+- **Email logos:** change `server/booking/email-colours.ts`, then run `pnpm email-logos`
 - **Silhouettes:** edit `scripts/build-shapes.mjs`, then run `pnpm shapes`
 
 ## How a booking is sent
 
-The form checks the answers and writes an email in the visitor's own email app. Nothing is stored
-and there is no server. To receive requests directly, replace `bookingEmailHref` with a mutation.
+The form posts to `api/booking.ts`, a Vercel function that checks the request and emails it to Bob
+through [Resend](https://resend.com). The email itself is in `server/booking/booking-template.ts`.
+
+1. Create a Resend account **with Bob's address** (`src/constants/contact.ts`). Until a domain is
+   verified, Resend only delivers to the address that owns the account.
+2. Create an API key with "Sending access".
+3. In Vercel, open Settings, Environment Variables, add `RESEND_API_KEY`, then redeploy.
+4. For local work, copy `.env.example` to `.env.local` and add the key there. `pnpm dev` runs the
+   same function.
+
+Once there is a domain, verify it in Resend and set `BOOKING_FROM` to an address on it.
+
+If the email cannot go out, the form keeps the answers and offers the visitor's own email app or a
+call instead.
+
+## Motion and access
+
+- "Pause all motion" in the footer stops every animation, film and the lens, and is remembered.
+  Devices that ask for reduced motion start that way.
+- The lens is skipped where there is no graphics card, and softened where frames are slow.
+- The tripod mirrors the browser's own scrolling, so wheel, keyboard and touch are unchanged.
+- Files imported by the Vercel function end in `.js`, because it runs as native ES modules.

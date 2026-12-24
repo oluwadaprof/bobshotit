@@ -36,11 +36,15 @@ export const useLens = (occasion: Occasion, bpm: number) => {
         canvas,
         photos: collectPhotos(spot),
         occasion: latest.current.occasion,
-        getPlace: () => ({
-          x: spot.offsetLeft + spot.offsetWidth / 2,
-          y: spot.offsetTop + spot.offsetHeight / 2,
-          radius: (spot.offsetWidth / 2) * LENS_FILL,
-        }),
+        getPlace: () => {
+          const stage = canvas.getBoundingClientRect();
+          const box = spot.getBoundingClientRect();
+          return {
+            x: box.left - stage.left + box.width / 2,
+            y: box.top - stage.top + box.height / 2,
+            radius: (box.width / 2) * LENS_FILL,
+          };
+        },
         onUnavailable: () => setIsFlat(true),
       });
       lensRef.current.setBpm(latest.current.bpm);

@@ -12,6 +12,9 @@ export const LightWaves = () => (
       A worship night told through hands. Run along it.
     </SectionIntro>
     <Flex
+      role="group"
+      aria-label="Hands and faces from Light Waves"
+      tabIndex={0}
       className="mt-2 h-100 items-center gap-2.5 overflow-x-auto px-gutter md:mt-12 md:h-140 md:overflow-visible"
       {...ripple}
     >

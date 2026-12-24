@@ -1,16 +1,8 @@
 import { useEffect, useRef, useState, type PointerEvent } from 'react';
 
-import {
-  cameraTop,
-  cameraTravel,
-  canScroll,
-  scrollProgress,
-  tripodLegs,
-  type ScrollMetrics,
-} from './tripod-geometry';
+import { createTrack, scrollDistance, tripodTop, type ScrollMetrics } from './scroll-travel';
 
-const PAGE_STEP = 0.9;
-const MOST_TILT = 14;
+const MOST_TILT = 10;
 const REST_DELAY = 120;
 
 const readMetrics = (): ScrollMetrics => ({
@@ -19,10 +11,16 @@ const readMetrics = (): ScrollMetrics => ({
   viewportHeight: window.innerHeight,
 });
 
-/** Draws straight to the DOM on scroll, so following the page never re-renders React. */
+const readTrack = (tripod: HTMLElement) =>
+  createTrack(
+    window.innerHeight,
+    document.querySelector('header')?.offsetHeight ?? 0,
+    tripod.offsetHeight,
+  );
+
+/** Moves the tripod straight in the DOM, so following the page never re-renders React. */
 export const useTripodScroll = () => {
-  const stripRef = useRef<HTMLElement>(null);
-  const cameraRef = useRef<HTMLElement>(null);
+  const tripodRef = useRef<HTMLElement>(null);
   const dragStart = useRef<{ pointer: number; scroll: number } | null>(null);
   const [isDragging, setIsDragging] = useState(false);
 
@@ -31,39 +29,30 @@ export const useTripodScroll = () => {
     let rest = 0;
     let lastScroll = window.scrollY;
 
-    const tiltCamera = (degrees: number) =>
-      cameraRef.current?.style.setProperty('--tilt', `${degrees.toFixed(1)}deg`);
+    const tilt = (degrees: number) =>
+      tripodRef.current?.style.setProperty('--tilt', `${degrees.toFixed(1)}deg`);
 
-    const draw = () => {
+    const follow = () => {
       frame = 0;
-      const strip = stripRef.current;
-      if (!strip) return;
+      const tripod = tripodRef.current;
+      if (!tripod) return;
       const metrics = readMetrics();
-      const progress = scrollProgress(metrics);
-      const { sections, brace, clamps } = tripodLegs(progress, metrics.viewportHeight);
       const moved = metrics.scrollTop - lastScroll;
       lastScroll = metrics.scrollTop;
 
-      strip.toggleAttribute('data-idle', !canScroll(metrics));
-      strip.style.setProperty('--camera', `${cameraTop(progress, metrics.viewportHeight)}px`);
-      strip.querySelectorAll('[data-leg]').forEach((leg) => {
-        const section = sections[Number(leg.getAttribute('data-leg'))];
-        leg.setAttribute('d', section.path);
-      });
-      strip.querySelectorAll('[data-brace]').forEach((line) => line.setAttribute('d', brace));
-      strip.querySelector('[data-clamps]')?.setAttribute('d', clamps);
-
-      tiltCamera(Math.max(-MOST_TILT, Math.min(MOST_TILT, moved / 4)));
+      tripod.toggleAttribute('data-idle', scrollDistance(metrics) <= 1);
+      tripod.style.setProperty('--top', `${tripodTop(metrics, readTrack(tripod)).toFixed(1)}px`);
+      tilt(Math.max(-MOST_TILT, Math.min(MOST_TILT, moved / 6)));
       window.clearTimeout(rest);
-      rest = window.setTimeout(() => tiltCamera(0), REST_DELAY);
+      rest = window.setTimeout(() => tilt(0), REST_DELAY);
     };
 
     const schedule = () => {
-      if (!frame) frame = requestAnimationFrame(draw);
+      if (!frame) frame = requestAnimationFrame(follow);
     };
     const pageSize = new ResizeObserver(schedule);
 
-    draw();
+    follow();
     pageSize.observe(document.body);
     window.addEventListener('scroll', schedule, { passive: true });
     window.addEventListener('resize', schedule);
@@ -80,17 +69,15 @@ export const useTripodScroll = () => {
   const startDrag = (event: PointerEvent<HTMLElement>) => {
     if (event.button !== 0) return;
     event.preventDefault();
-    event.stopPropagation();
     event.currentTarget.setPointerCapture(event.pointerId);
     dragStart.current = { pointer: event.clientY, scroll: window.scrollY };
     setIsDragging(true);
   };
 
-  const drag = ({ clientY }: PointerEvent<HTMLElement>) => {
+  const drag = ({ clientY, currentTarget }: PointerEvent<HTMLElement>) => {
     if (!dragStart.current) return;
-    const { scrollHeight, viewportHeight } = readMetrics();
-    const pagePerPixel = (scrollHeight - viewportHeight) / cameraTravel(viewportHeight);
     const { pointer, scroll } = dragStart.current;
+    const pagePerPixel = scrollDistance(readMetrics()) / readTrack(currentTarget).length;
     window.scrollTo({ top: scroll + (clientY - pointer) * pagePerPixel, behavior: 'instant' });
   };
 
@@ -99,20 +86,10 @@ export const useTripodScroll = () => {
     setIsDragging(false);
   };
 
-  /** Pressing above or below the camera moves one screen that way, as a normal scrollbar does. */
-  const stepTowards = ({ clientY, button }: PointerEvent<HTMLElement>) => {
-    const camera = cameraRef.current;
-    if (!camera || button !== 0) return;
-    const direction = clientY < camera.getBoundingClientRect().top ? -1 : 1;
-    window.scrollBy({ top: direction * window.innerHeight * PAGE_STEP });
-  };
-
   return {
-    stripRef,
-    cameraRef,
+    tripodRef,
     isDragging,
-    stepTowards,
-    cameraHandlers: {
+    handlers: {
       onPointerDown: startDrag,
       onPointerMove: drag,
       onPointerUp: endDrag,

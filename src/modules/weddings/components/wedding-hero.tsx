@@ -19,13 +19,13 @@ const SIDE_PETALS: { photo: PhotoName; alt: string; className: string; focus: st
   {
     photo: 'wed-notes',
     alt: WEDDING_ALT.notes,
-    className: '-left-[6vw] top-[330px] md:left-[5vw] md:top-[300px]',
+    className: '-left-[6vw] top-[330px] md:left-[5%] md:top-[300px]',
     focus: 'object-[56%_50%]',
   },
   {
     photo: 'wed-bride',
     alt: WEDDING_ALT.bride,
-    className: '-right-[6vw] top-[300px] md:right-[5vw] md:top-[210px]',
+    className: '-right-[6vw] top-[300px] md:right-[5%] md:top-[210px]',
     focus: 'object-[60%_50%]',
   },
 ];
@@ -33,7 +33,7 @@ const SIDE_PETALS: { photo: PhotoName; alt: string; className: string; focus: st
 export const WeddingHero = () => (
   <LensHero
     occasion="weddings"
-    spotClassName="top-24 left-[max(12vw,calc(50vw-190px))] w-[min(76vw,380px)] md:top-25 md:left-[calc(50vw-min(18vw,250px))] md:w-[min(36vw,500px)]"
+    spotClassName="top-24 left-[max(12vw,calc(50vw-190px))] w-[min(76vw,380px)] md:top-25 md:left-[calc(50%-min(18vw,250px))] md:w-[min(36vw,500px)]"
     className="flex min-h-[calc(min(76vw,380px)+560px)] flex-col md:min-h-[calc(min(36vw,500px)+510px)]"
   >
     {SIDE_PETALS.map(({ photo, alt, className, focus }) => (

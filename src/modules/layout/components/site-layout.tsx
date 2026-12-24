@@ -2,6 +2,7 @@ import { Outlet, ScrollRestoration } from 'react-router-dom';
 
 import { TripodScrollbar } from '../../../design-system';
 
+import { RouteAnnouncer } from './route-announcer';
 import { SiteFooter } from './site-footer';
 import { SiteHeader } from './site-header';
 
@@ -17,6 +18,7 @@ export const SiteLayout = () => (
     <Outlet />
     <SiteFooter />
     <TripodScrollbar />
+    <RouteAnnouncer />
     <ScrollRestoration />
   </>
 );

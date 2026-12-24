@@ -7,6 +7,8 @@ export const PHOTO_MANIFEST = {
   'bf-circle': { width: 1400, height: 1050, widths: [320, 640, 960, 1400] },
   'bf-floor': { width: 1200, height: 1600, widths: [320, 640, 960, 1200] },
   'bf-listen': { width: 1400, height: 1050, widths: [320, 640, 960, 1400] },
+  'bob-close': { width: 750, height: 1000, widths: [320, 640, 750] },
+  bob: { width: 750, height: 1000, widths: [320, 640, 750] },
   'bts-desk': { width: 576, height: 1024, widths: [320, 576] },
   'bts-shoot': { width: 576, height: 1024, widths: [320, 576] },
   conductor: { width: 1170, height: 936, widths: [320, 640, 960, 1170] },

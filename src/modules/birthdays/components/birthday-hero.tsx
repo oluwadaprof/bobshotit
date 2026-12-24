@@ -1,24 +1,26 @@
 import { OCCASION_DETAILS } from '../../../constants/occasions';
-import { Box, Heading, LensHero, Photo, Text } from '../../../design-system';
+import { Box, Button, Flex, Heading, LensHero, Text } from '../../../design-system';
 import { BookButton } from '../../layout';
 
 export const BirthdayHero = () => (
   <LensHero
     occasion="birthdays"
-    spotClassName="top-23 left-[max(14vw,calc(50vw-190px))] w-[min(72vw,380px)] md:top-24 md:right-[4vw] md:left-auto md:w-[min(40vw,580px)]"
-    className="pb-44 md:min-h-[calc(min(40vw,580px)+360px)] md:pb-0"
+    spotClassName="top-23 left-[max(14vw,calc(50vw-190px))] w-[min(72vw,380px)] md:top-24 md:right-[4%] md:left-auto md:w-[min(42vw,620px)]"
+    className="pb-16 md:min-h-[calc(min(42vw,620px)+200px)] md:pb-0"
   >
-    <Box className="px-gutter pt-[min(80vw,420px)] md:w-[58%] md:pt-[clamp(40px,8vw,120px)]">
+    <Box className="px-gutter pt-[min(80vw,420px)] md:w-[58%] md:pt-[clamp(48px,11vw,170px)]">
       <Heading as="h1" size="hero" className="text-[clamp(46px,8.4vw,124px)] tracking-[-0.035em]">
         Birthdays
       </Heading>
       <Text size="lead" className="mt-5">
         {OCCASION_DETAILS.birthdays.line}
       </Text>
-      <BookButton className="mt-8">Book the day</BookButton>
-    </Box>
-    <Box className="absolute right-gutter bottom-2 aspect-square w-[min(42vw,200px)] animate-bob overflow-hidden clip-shape md:right-auto md:bottom-6 md:left-[calc(var(--gutter)+27vw)] md:w-[min(23vw,330px)]">
-      <Photo eager name="bday-face" alt="Woman laughing behind her hand" sizes="330px" />
+      <Flex className="mt-8 flex-wrap gap-3">
+        <BookButton>Book the day</BookButton>
+        <Button asChild variant="outline">
+          <a href="#turning">How old?</a>
+        </Button>
+      </Flex>
     </Box>
   </LensHero>
 );

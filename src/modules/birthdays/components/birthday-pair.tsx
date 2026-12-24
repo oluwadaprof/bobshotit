@@ -2,7 +2,7 @@ import { Figure, FigureCaption, Flex, Photo } from '../../../design-system';
 import { BIRTHDAY_PAIR } from '../birthday-photos';
 
 export const BirthdayPair = () => (
-  <Flex className="flex-col md:h-[min(62vw,960px)] md:flex-row">
+  <Flex className="page flex-col md:h-[min(56vw,820px)] md:flex-row">
     {BIRTHDAY_PAIR.map(({ photo, alt, caption, focus }) => (
       <Figure
         key={photo}

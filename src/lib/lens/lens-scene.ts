@@ -12,6 +12,7 @@ import {
 } from './shaders';
 
 const MAX_PIXEL_RATIO = 1.5;
+const LOW_PIXEL_RATIO = 0.75;
 const SMALL_SCREEN = 768;
 const RAVE_INDEX = OCCASIONS.indexOf('raves');
 
@@ -42,6 +43,15 @@ const matchCanvasSize = (canvas: HTMLCanvasElement, ratio: number) => {
   }
 };
 
+const SOFTWARE_RENDERER = /swiftshader|llvmpipe|software|basic render/i;
+
+/** True when the processor would have to draw the lens because there is no graphics card. */
+const isSoftwareRendered = (gl: WebGL2RenderingContext) => {
+  const info = gl.getExtension('WEBGL_debug_renderer_info');
+  const name = info ? gl.getParameter(info.UNMASKED_RENDERER_WEBGL) : '';
+  return SOFTWARE_RENDERER.test(String(name));
+};
+
 /** Returns null when the browser has no WebGL2, so the caller can show the flat photo. */
 export const createLensScene = (
   canvas: HTMLCanvasElement,
@@ -53,9 +63,12 @@ export const createLensScene = (
     antialias: true,
     premultipliedAlpha: true,
     powerPreference: 'low-power',
+    // Without a graphics card the flat photo is better than a slow lens.
+    failIfMajorPerformanceCaveat: true,
   });
-  if (!gl) return null;
+  if (!gl || isSoftwareRendered(gl)) return null;
 
+  let pixelRatio = MAX_PIXEL_RATIO;
   const isSmall = window.innerWidth < SMALL_SCREEN;
   const sphere = isSmall ? createSphere(132, 76) : createSphere(180, 104);
   const form = createProgram(gl, FORM_VERTEX_SHADER, FORM_FRAGMENT_SHADER);
@@ -128,7 +141,7 @@ export const createLensScene = (
 
   const draw = (frame: LensFrame) => {
     if (!canvas.offsetWidth || !canvas.offsetHeight) return;
-    const ratio = Math.min(window.devicePixelRatio || 1, MAX_PIXEL_RATIO);
+    const ratio = Math.min(window.devicePixelRatio || 1, pixelRatio);
     matchCanvasSize(canvas, ratio);
     gl.viewport(0, 0, canvas.width, canvas.height);
     gl.clearColor(0, 0, 0, 0);
@@ -137,7 +150,11 @@ export const createLensScene = (
     drawDots(frame, ratio);
   };
 
+  const lowerDetail = () => {
+    pixelRatio = LOW_PIXEL_RATIO;
+  };
+
   const dispose = () => gl.getExtension('WEBGL_lose_context')?.loseContext();
 
-  return { draw, dispose };
+  return { draw, lowerDetail, dispose };
 };

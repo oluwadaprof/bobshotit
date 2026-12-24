@@ -19,7 +19,7 @@ export const HomeHero = ({ occasion, onChoose }: HomeHeroProps) => {
       occasion={occasion}
       occasions={OCCASIONS}
       className="md:min-h-[min(880px,calc(44vw+240px))]"
-      spotClassName="top-32 right-[15vw] w-[70vw] max-w-85 max-md:right-[max(15vw,calc(50vw-170px))] md:top-28 md:right-[3vw] md:w-[min(44vw,640px)] md:max-w-none"
+      spotClassName="top-32 right-[15vw] w-[70vw] max-w-85 max-md:right-[max(15vw,calc(50vw-170px))] md:top-28 md:right-[2%] md:w-[min(44vw,640px)] md:max-w-none"
     >
       <Box className="px-gutter md:w-[52%] md:pt-9">
         <h1 className="pb-[min(80vw,400px)] text-[clamp(26px,2.4vw,36px)] leading-[1.1] font-[650] tracking-[-0.01em] md:pb-0">

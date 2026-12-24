@@ -1,10 +1,14 @@
 import type { Occasion } from '../../constants/occasions';
+import { isCalm, subscribeToCalm } from '../motion';
 
 import { aimAt, createFormSpring, type PointerAim } from './lens-motion';
 import { createLensScene, type LensPhotos, type LensPlace } from './lens-scene';
 
 const IDLE_FRAME = 45;
 const LONGEST_STEP = 0.034;
+const SLOW_FRAME = 40;
+const PAUSE = 400;
+const SLOW_FRAMES_ALLOWED = 20;
 
 interface LensOptions {
   canvas: HTMLCanvasElement;
@@ -32,7 +36,6 @@ export const createLens = ({
   onUnavailable,
 }: LensOptions): Lens => {
   const spring = createFormSpring(initialOccasion);
-  const calm = window.matchMedia('(prefers-reduced-motion: reduce)');
   const rotation: [number, number] = [0, 0];
 
   let scene: ReturnType<typeof createLensScene> = null;
@@ -44,6 +47,7 @@ export const createLens = ({
   let lastFrame = 0;
   let request = 0;
   let nap = 0;
+  let slowFrames = 0;
   let isVisible = false;
   let isPointed = false;
   let isMoving = false;
@@ -67,18 +71,25 @@ export const createLens = ({
     return Boolean(scene);
   };
 
-  const pulseNow = () => (bpm && !calm.matches ? (1 - (((time * bpm) / 60) % 1)) ** 3 : 0);
+  const pulseNow = () => (bpm && !isCalm() ? (1 - (((time * bpm) / 60) % 1)) ** 3 : 0);
 
   const advance = (gap: number) => {
     const delta = Math.min(LONGEST_STEP, gap / 1000 || 0.016);
     const ease = 1 - Math.exp(-delta * 6);
-    const sway = isPointed || calm.matches ? 0 : 0.12 * Math.sin(time * 0.5);
+    const sway = isPointed || isCalm() ? 0 : 0.12 * Math.sin(time * 0.5);
 
-    if (!calm.matches) time += Math.min(0.05, gap / 1000 || 0);
+    if (!isCalm()) time += Math.min(0.05, gap / 1000 || 0);
     isMoving = spring.step(occasion, delta);
     rotation[0] += (aim.tilt[0] - rotation[0]) * ease;
     rotation[1] += (aim.tilt[1] + sway - rotation[1]) * ease;
     bulge += ((aim.isNear ? 1 : 0) - bulge) * ease;
+  };
+
+  /** A device that keeps missing frames gets a softer lens rather than a stuttering page. */
+  const watchSpeed = (gap: number, isIdle: boolean) => {
+    if (isIdle || gap < SLOW_FRAME || gap > PAUSE) return;
+    slowFrames += 1;
+    if (slowFrames === SLOW_FRAMES_ALLOWED) scene?.lowerDetail();
   };
 
   const tick = (now: number) => {
@@ -86,7 +97,7 @@ export const createLens = ({
     if (isDestroyed || !isVisible || !ensureScene()) return;
 
     const gap = now - lastFrame;
-    const isIdle = !calm.matches && !isPointed && !isMoving;
+    const isIdle = !isCalm() && !isPointed && !isMoving;
     if (isIdle && gap < IDLE_FRAME) {
       window.clearTimeout(nap);
       nap = window.setTimeout(wake, IDLE_FRAME - gap);
@@ -94,6 +105,7 @@ export const createLens = ({
     }
 
     lastFrame = now;
+    watchSpeed(gap, isIdle);
     advance(gap);
     scene?.draw({
       weights: spring.weights,
@@ -104,7 +116,7 @@ export const createLens = ({
       bulge,
       place: getPlace(),
     });
-    if (!calm.matches || isPointed || isMoving) wake();
+    if (!isCalm() || isPointed || isMoving) wake();
   };
 
   const visibility = new IntersectionObserver((entries) => {
@@ -115,7 +127,7 @@ export const createLens = ({
 
   const setOccasion = (next: Occasion) => {
     occasion = next;
-    if (calm.matches) spring.snapTo(next);
+    if (isCalm()) spring.snapTo(next);
     wake();
   };
 
@@ -143,11 +155,11 @@ export const createLens = ({
     cancelAnimationFrame(request);
     visibility.disconnect();
     resize.disconnect();
-    calm.removeEventListener('change', wake);
+    stopListening();
     scene?.dispose();
   };
 
-  calm.addEventListener('change', wake);
+  const stopListening = subscribeToCalm(wake);
   visibility.observe(canvas);
   resize.observe(canvas);
 

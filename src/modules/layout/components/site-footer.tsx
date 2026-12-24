@@ -5,6 +5,8 @@ import { OCCASION_DETAILS, OCCASIONS } from '../../../constants/occasions';
 import { occasionRoute, ROUTES } from '../../../constants/routes';
 import { Box, Columns, Footer, List, ListItem, Logo } from '../../../design-system';
 
+import { MotionToggle } from './motion-toggle';
+
 const linkClass =
   'inline-flex min-h-11 items-center underline decoration-1 underline-offset-4 hover:decoration-[3px]';
 
@@ -34,7 +36,9 @@ export const SiteFooter = () => (
             {CONTACT.phone}
           </a>
         </ListItem>
-        <ListItem className="flex min-h-11 items-center">{CONTACT.city}</ListItem>
+        <ListItem>
+          <MotionToggle className={`${linkClass} cursor-pointer`} />
+        </ListItem>
       </List>
       <Box className="col-span-2 md:col-span-6 md:col-start-7">
         <a href={CONTACT.emailHref} className={`${linkClass} text-[16px]`}>

@@ -10,14 +10,17 @@
 }
 
 :root {
-  --gutter: 20px;
+  --page: 1440px;
+  --margin: 20px;
+  /* Past the page width the gutter takes the extra room, so content stays within easy reach. */
+  --gutter: max(var(--margin), calc((100vw - var(--page)) / 2));
   --grid-gap: 14px;
   --header: 86px;
 }
 
 @media (width >= 48rem) {
   :root {
-    --gutter: 32px;
+    --margin: 32px;
     --grid-gap: 20px;
     --header: 100px;
   }
@@ -25,7 +28,7 @@
 
 @media (width >= 64rem) {
   :root {
-    --gutter: 48px;
+    --margin: 48px;
     --grid-gap: 24px;
     --header: 108px;
   }
@@ -64,7 +67,7 @@
 
   --animate-write: write 1.3s linear;
   --animate-run: run 30s linear infinite;
-  --animate-bob: bob 5s ease-in-out infinite alternate;
+  --animate-float: float 3.2s ease-in-out infinite alternate;
   --animate-hit: hit 0.5s cubic-bezier(0.34, 1.7, 0.5, 1);
   --animate-flash: flash 1.6s ease-out both;
   --animate-open: open var(--pace) var(--curve);
@@ -79,9 +82,9 @@
       transform: translateX(-50%);
     }
   }
-  @keyframes bob {
-    from {
-      transform: translateY(14px) rotate(-3deg);
+  @keyframes float {
+    to {
+      transform: translateY(-5px);
     }
   }
   @keyframes hit {
@@ -109,6 +112,15 @@
   }
 }
 
+/* A centred page inside a full-width section, for layouts that position against its edges. */
+@utility page {
+  --gutter: var(--margin);
+  position: relative;
+  width: 100%;
+  max-width: calc(var(--page) + 2 * var(--margin));
+  margin-inline: auto;
+}
+
 @utility voice {
   font-stretch: var(--voice-width);
   font-weight: var(--voice-weight);
@@ -129,8 +141,8 @@
   transition-duration: var(--pace);
   transition-timing-function: var(--curve);
   transition-property:
-    clip-path, transform, translate, scale, rotate, width, margin, padding, flex-grow, filter,
-    border-radius, border-width, background-color, color;
+    clip-path, opacity, transform, translate, scale, rotate, width, margin, padding, flex-grow,
+    filter, border-radius, border-width, background-color, color;
 }
 
 @utility range-shape {
@@ -207,14 +219,13 @@
     outline-offset: 4px;
   }
 
-  @media (prefers-reduced-motion: reduce) {
-    html {
-      scroll-behavior: auto;
-    }
+  html[data-calm] {
+    scroll-behavior: auto;
 
-    *,
-    *::before,
-    *::after {
+    &,
+    & *,
+    & *::before,
+    & *::after {
       animation: none !important;
       transition-duration: 0.01ms !important;
     }

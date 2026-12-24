@@ -1,12 +1,16 @@
 import { CONTACT } from '../../../constants/contact';
-import { Box, Button, Columns, Flex, Heading, Section, Shape, Text } from '../../../design-system';
+import { Box, Button, Columns, Flex, Heading, Section, Text } from '../../../design-system';
 import { BookButton } from '../../layout';
+
+import { BobPortrait } from './bob-portrait';
 
 export const DateCall = () => (
   <Section className="px-gutter py-18 md:py-30">
     <Columns className="items-center">
-      <Shape className="w-3/5 md:order-2 md:col-span-4 md:col-start-9 md:w-full" />
-      <Box className="md:col-span-7">
+      <Box className="mb-6 max-w-110 md:order-2 md:col-span-5 md:col-start-8 md:mb-0 md:max-w-none">
+        <BobPortrait />
+      </Box>
+      <Box className="md:col-span-6">
         <Heading as="h2">Got a date? Tell Bob.</Heading>
         <Text size="lead" className="mt-5">
           Say what it is, when it is and where. That is enough to start.

@@ -69,7 +69,7 @@ const DayCell = ({
         onClick={() => onSelect(iso)}
         className={cn(
           'group/day relative isolate grid size-11 cursor-pointer place-items-center text-body leading-none font-[550] tabular-nums focus-visible:outline-offset-[-2px] disabled:cursor-not-allowed disabled:line-through disabled:opacity-35',
-          isOutside && 'opacity-60',
+          isOutside && 'font-normal',
           isSelected && 'font-extrabold text-ground',
         )}
       >

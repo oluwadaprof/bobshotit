@@ -6,7 +6,7 @@ import { cn } from '../../utils';
 
 import { useLens } from './use-lens';
 
-export const LENS_SIZES = '(min-width: 1400px) 640px, (min-width: 768px) 46vw, 90vw';
+export const LENS_SIZES = '(min-width: 1400px) 640px, (min-width: 768px) 46vw, 76vw';
 
 export interface LensHeroProps {
   occasion: Occasion;
@@ -17,6 +17,8 @@ export interface LensHeroProps {
   className?: string;
   bpm?: number;
   onClick?: MouseEventHandler<HTMLElement>;
+  /** Drawn across the full width of the screen, outside the centred page. */
+  backdrop?: ReactNode;
   children: ReactNode;
 }
 
@@ -28,6 +30,7 @@ export const LensHero = ({
   className,
   bpm = 0,
   onClick,
+  backdrop,
   children,
 }: LensHeroProps) => {
   const { canvasRef, spotRef, isFlat, handlePointerMove, handlePointerLeave } = useLens(
@@ -40,33 +43,41 @@ export const LensHero = ({
       onClick={onClick}
       onPointerMove={handlePointerMove}
       onPointerLeave={handlePointerLeave}
-      className={cn('relative isolate -mt-header pt-header', className)}
+      className="relative isolate -mt-header"
     >
       <canvas
         ref={canvasRef}
         aria-hidden="true"
         className="pointer-events-none absolute top-0 left-0 -z-10 h-[calc(100%+200px)] w-full"
       />
-      <Box
-        ref={spotRef}
-        aria-hidden="true"
-        className={cn(
-          'absolute -z-20 aspect-square overflow-hidden bg-accent clip-shape motion-occasion',
-          !isFlat && 'invisible',
-          spotClassName,
-        )}
-      >
-        {occasions.map((name) => (
-          <Box
-            key={name}
-            data-photo={name}
-            className={cn('absolute inset-0', name !== occasion && 'opacity-0')}
-          >
-            <Photo eager name={OCCASION_DETAILS[name].photo} alt="" sizes={LENS_SIZES} />
-          </Box>
-        ))}
+      {backdrop}
+      <Box className={cn('page pt-header', className)}>
+        <Box
+          ref={spotRef}
+          aria-hidden="true"
+          className={cn(
+            'absolute -z-20 aspect-square overflow-hidden bg-accent clip-shape motion-occasion',
+            !isFlat && 'invisible',
+            spotClassName,
+          )}
+        >
+          {occasions.map((name) => (
+            <Box
+              key={name}
+              data-photo={name}
+              className={cn('absolute inset-0', name !== occasion && 'opacity-0')}
+            >
+              <Photo
+                eager={name === occasion}
+                name={OCCASION_DETAILS[name].photo}
+                alt=""
+                sizes={LENS_SIZES}
+              />
+            </Box>
+          ))}
+        </Box>
+        {children}
       </Box>
-      {children}
     </Section>
   );
 };

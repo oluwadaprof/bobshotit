@@ -1,69 +1,35 @@
 import { Box, Shape } from '../../primitives';
 import { cn } from '../../utils';
 
-import { tripodLegs } from './tripod-geometry';
+import { Tripod } from './tripod';
 import { useTripodScroll } from './use-tripod-scroll';
 
-const CASING = 3;
-const SECTIONS = tripodLegs(0, 0).sections;
-
-const Legs = () => (
-  <svg className="pointer-events-none absolute inset-0 size-full fill-none [stroke-linecap:round]">
-    <g className="stroke-ground">
-      {SECTIONS.map(({ width }, index) => (
-        <path key={width} data-leg={index} strokeWidth={width + CASING} />
-      ))}
-      <path data-brace strokeWidth={1.5 + CASING} />
-    </g>
-    <g className="stroke-ink">
-      <path data-brace strokeWidth={1.5} />
-      {SECTIONS.map(({ width }, index) => (
-        <path key={width} data-leg={index} strokeWidth={width} />
-      ))}
-    </g>
-    <path data-clamps strokeWidth={5} className="stroke-accent [stroke-linecap:butt]" />
-  </svg>
-);
-
-const Camera = () => (
-  <svg viewBox="0 0 44 34" className="absolute inset-0 size-full overflow-visible">
-    <path
-      d="M5 7h8l2.5-4h13L31 7h8a2 2 0 0 1 2 2v15a2 2 0 0 1-2 2H27v3h3v5H14v-5h3v-3H5a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2Z"
-      className="fill-ink stroke-ground stroke-[1.5]"
-    />
-  </svg>
-);
-
 /**
- * The page's scrollbar: drag the camera and the legs follow. It mirrors the browser's own
- * scrolling, so wheel, keyboard and touch are untouched and assistive technology can ignore it.
+ * The page's scrollbar: a small tripod that floats beside the content and can be dragged. It
+ * mirrors the browser's own scrolling, so wheel, keyboard and touch are untouched and assistive
+ * technology can ignore it.
  */
 export const TripodScrollbar = () => {
-  const { stripRef, cameraRef, isDragging, stepTowards, cameraHandlers } = useTripodScroll();
+  const { tripodRef, isDragging, handlers } = useTripodScroll();
 
   return (
     <Box
-      ref={stripRef}
+      ref={tripodRef}
       aria-hidden="true"
       data-tripod
-      onPointerDown={stepTowards}
-      className="fixed inset-y-0 right-0.5 z-30 hidden w-11 touch-none select-none data-idle:invisible lg:pointer-fine:block"
+      className={cn(
+        'group/tripod fixed top-0 right-[max(3px,calc(var(--gutter)-88px))] z-30 hidden w-[clamp(42px,calc(var(--gutter)-24px),64px)] translate-y-(--top) cursor-grab touch-none select-none data-idle:invisible lg:pointer-fine:block',
+        isDragging && 'cursor-grabbing',
+      )}
+      {...handlers}
     >
-      <Legs />
-      <Box
-        ref={cameraRef}
-        className={cn(
-          'group/camera absolute inset-x-0 top-(--camera) h-8.5 cursor-grab',
-          isDragging && 'cursor-grabbing',
-        )}
-        {...cameraHandlers}
-      >
-        <Box className="absolute inset-0 origin-bottom rotate-(--tilt) transition-transform duration-200 ease-out">
-          <Camera />
+      <Box className={cn('animate-float', isDragging && '[animation-play-state:paused]')}>
+        <Box className="origin-bottom rotate-(--tilt) transition-transform duration-300 ease-out">
+          <Tripod />
           <Shape
             className={cn(
-              'absolute top-2 left-1/2 w-4 -translate-x-1/2 group-hover/camera:scale-125',
-              isDragging && 'scale-140',
+              'absolute top-[17.5%] left-1/2 w-[26%] -translate-1/2 group-hover/tripod:scale-120',
+              isDragging && 'scale-130',
             )}
           />
         </Box>

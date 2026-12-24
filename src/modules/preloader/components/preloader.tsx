@@ -20,7 +20,7 @@ export const Preloader = () => {
       role="status"
       className={cn(
         'fixed inset-0 z-50 overflow-hidden bg-night text-paper',
-        isOpening && 'opacity-0 transition-opacity delay-450 duration-300',
+        isOpening && 'opacity-0 transition-opacity delay-400 duration-250',
       )}
     >
       <Span className="sr-only">Loading Bob Shotit</Span>
@@ -28,7 +28,7 @@ export const Preloader = () => {
         <Logo ref={signatureRef} aria-hidden="true" className="[--pen:0]" />
         <Shape
           className={cn(
-            'absolute top-[57.4%] left-[72.5%] w-[300vmax] -translate-1/2 scale-0 rotate-0 bg-ground duration-600 ease-in',
+            'absolute top-[57.4%] left-[72.5%] w-[300vmax] -translate-1/2 scale-0 rotate-0 bg-ground duration-500 ease-in',
             isOpening && 'scale-100 rotate-30',
           )}
         />

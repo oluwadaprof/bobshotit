@@ -14,6 +14,6 @@
     "resolveJsonModule": true,
     "types": ["jest", "node", "@testing-library/jest-dom", "vite/client"]
   },
-  "include": ["src/**/*", "test/**/*", "jest.setup.ts"],
+  "include": ["src/**/*", "api/**/*", "server/**/*", "test/**/*", "jest.setup.ts"],
   "exclude": ["node_modules", "dist"]
 }

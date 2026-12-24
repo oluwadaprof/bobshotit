@@ -30,7 +30,7 @@ const SectionLedger = () => (
 export const OfficialHero = () => (
   <LensHero
     occasion="official"
-    spotClassName="top-[170px] left-[max(14vw,calc(50vw-180px))] w-[min(72vw,360px)] md:top-29 md:right-[2vw] md:left-auto md:w-[min(41vw,600px)]"
+    spotClassName="top-[170px] left-[max(14vw,calc(50vw-180px))] w-[min(72vw,360px)] md:top-29 md:right-[2%] md:left-auto md:w-[min(41vw,600px)]"
     className="pb-72 md:min-h-[calc(min(41vw,600px)+400px)] md:pb-72 lg:min-h-[calc(min(41vw,600px)+330px)] lg:pb-52"
   >
     <Box className="px-gutter md:w-[56%] md:pt-[clamp(24px,6.5vw,96px)]">

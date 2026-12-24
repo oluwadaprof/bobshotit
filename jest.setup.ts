@@ -6,36 +6,39 @@ if (typeof globalThis.TextEncoder === 'undefined') {
   Object.assign(globalThis, { TextEncoder, TextDecoder });
 }
 
-class ObserverStub {
-  observe = () => undefined;
-  unobserve = () => undefined;
-  disconnect = () => undefined;
+// Server tests run in Node, which has no window to patch.
+if (typeof window !== 'undefined') {
+  class ObserverStub {
+    observe = () => undefined;
+    unobserve = () => undefined;
+    disconnect = () => undefined;
+  }
+
+  // jsdom has no PointerEvent; a mouse event carries every field the site reads.
+  class PointerEventStub extends MouseEvent {
+    pointerId = 1;
+  }
+
+  Object.assign(window, {
+    ResizeObserver: ObserverStub,
+    IntersectionObserver: ObserverStub,
+    PointerEvent: PointerEventStub,
+  });
+
+  Object.defineProperty(window, 'matchMedia', {
+    writable: true,
+    value: (query: string) => ({
+      matches: false,
+      media: query,
+      addEventListener: () => undefined,
+      removeEventListener: () => undefined,
+    }),
+  });
+
+  Object.assign(window.Element.prototype, {
+    hasPointerCapture: () => false,
+    setPointerCapture: () => undefined,
+    releasePointerCapture: () => undefined,
+    scrollIntoView: () => undefined,
+  });
 }
-
-// jsdom has no PointerEvent; a mouse event carries every field the site reads.
-class PointerEventStub extends MouseEvent {
-  pointerId = 1;
-}
-
-Object.assign(window, {
-  ResizeObserver: ObserverStub,
-  IntersectionObserver: ObserverStub,
-  PointerEvent: PointerEventStub,
-});
-
-Object.defineProperty(window, 'matchMedia', {
-  writable: true,
-  value: (query: string) => ({
-    matches: false,
-    media: query,
-    addEventListener: () => undefined,
-    removeEventListener: () => undefined,
-  }),
-});
-
-Object.assign(window.Element.prototype, {
-  hasPointerCapture: () => false,
-  setPointerCapture: () => undefined,
-  releasePointerCapture: () => undefined,
-  scrollIntoView: () => undefined,
-});

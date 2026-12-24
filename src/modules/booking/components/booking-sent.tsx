@@ -1,17 +1,18 @@
 import { useEffect, useRef } from 'react';
 
 import { CONTACT } from '../../../constants/contact';
-import { Button, Flex, Heading, Text, VStack } from '../../../design-system';
-import { bookingEmailHref } from '../lib/booking-email';
+import { OCCASION_DETAILS } from '../../../constants/occasions';
+import { Button, Flex, formatLongDate, Heading, Text, VStack } from '../../../design-system';
 import type { BookingValues } from '../schema/booking-schema';
 
-export interface BookingReadyProps {
+export interface BookingSentProps {
   request: BookingValues;
-  onEdit: () => void;
+  onRestart: () => void;
 }
 
-export const BookingReady = ({ request, onEdit }: BookingReadyProps) => {
+export const BookingSent = ({ request, onRestart }: BookingSentProps) => {
   const headingRef = useRef<HTMLHeadingElement>(null);
+  const { occasion, date, place, name, reach } = request;
 
   useEffect(() => headingRef.current?.focus(), []);
 
@@ -24,20 +25,18 @@ export const BookingReady = ({ request, onEdit }: BookingReadyProps) => {
         tabIndex={-1}
         className="text-[clamp(46px,7vw,104px)] outline-none"
       >
-        One tap left
+        Bob has it
       </Heading>
       <Text size="lead">
-        Your request is written, {request.name}. Send it from your own email, or call Bob now.
+        Thank you, {name}. {OCCASION_DETAILS[occasion].name} on {formatLongDate(date)}, {place}. Bob
+        will reach you on {reach}.
       </Text>
       <Flex className="flex-wrap gap-3">
         <Button asChild>
-          <a href={bookingEmailHref(request)}>Open it in email</a>
-        </Button>
-        <Button asChild variant="outline">
           <a href={CONTACT.phoneHref}>Call {CONTACT.phone}</a>
         </Button>
-        <Button variant="outline" onClick={onEdit}>
-          Change something
+        <Button variant="outline" onClick={onRestart}>
+          Book another day
         </Button>
       </Flex>
     </VStack>
