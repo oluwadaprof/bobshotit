@@ -15,20 +15,24 @@ const handle = async (
   incoming: IncomingMessage,
   outgoing: ServerResponse,
 ) => {
-  if (incoming.method !== 'POST') {
-    outgoing.writeHead(405).end();
-    return;
-  }
-  const { POST } = await server.ssrLoadModule(HANDLER);
+  const { GET, POST } = await server.ssrLoadModule(HANDLER);
   const { host = 'localhost', origin = '' } = incoming.headers;
-  const request = new Request(`http://${host}/api/booking`, {
-    method: 'POST',
-    headers: { host, origin, 'content-type': 'application/json' },
-    body: await readBody(incoming),
-  });
-  const response: Response = await POST(request);
+  const post = async () =>
+    POST(
+      new Request(`http://${host}/api/booking`, {
+        method: 'POST',
+        headers: { host, origin, 'content-type': 'application/json' },
+        body: await readBody(incoming),
+      }),
+    );
+  const response: Response = await (incoming.method === 'POST' ? post() : GET());
   outgoing.writeHead(response.status, { 'content-type': 'application/json' });
   outgoing.end(await response.text());
+};
+
+/** Brings the keys from .env.local into the server code. */
+export const loadBookingEnv = (root: string) => {
+  Object.assign(process.env, loadEnv('development', root, ['RESEND_', 'BOOKING_']));
 };
 
 /** Runs the Vercel function inside `pnpm dev`, with the keys from .env.local. */
@@ -36,10 +40,7 @@ export const devApi = (): Plugin => ({
   name: 'dev-api',
   apply: 'serve',
   configureServer: (server) => {
-    Object.assign(
-      process.env,
-      loadEnv(server.config.mode, server.config.root, ['RESEND_', 'BOOKING_']),
-    );
+    loadBookingEnv(server.config.root);
     server.middlewares.use('/api/booking', (incoming, outgoing, next) => {
       handle(server, incoming, outgoing).catch(next);
     });

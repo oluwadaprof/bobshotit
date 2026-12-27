@@ -58,10 +58,24 @@ through [Resend](https://resend.com). The email itself is in `server/booking/boo
    verified, Resend only delivers to the address that owns the account.
 2. Create an API key with "Sending access".
 3. In Vercel, open Settings, Environment Variables, add `RESEND_API_KEY`, then redeploy.
+   Open `/api/booking` on the live site: `{"emailReady":true}` means the key is in place.
 4. For local work, copy `.env.example` to `.env.local` and add the key there. `pnpm dev` runs the
-   same function.
+   same function, and `pnpm booking:test` sends Bob one sample booking. Never put a real key in
+   `.env.example`: git tracks that file.
 
 Once there is a domain, verify it in Resend and set `BOOKING_FROM` to an address on it.
+
+When a booking is not sent, `/api/booking` answers with a `reason`, and the Vercel function log has
+Resend's full answer:
+
+| `reason`                | What to do                                                             |
+| ----------------------- | ---------------------------------------------------------------------- |
+| `key-missing`           | Add `RESEND_API_KEY` for this environment in Vercel, then redeploy     |
+| `key-rejected`          | Create a new key in Resend, replace the old one, then redeploy         |
+| `recipient-not-allowed` | Set `BOOKING_TO` to the Resend account's own email, or verify a domain |
+| `sender-not-verified`   | Clear `BOOKING_FROM`, or verify its domain in Resend                   |
+| `resend-refused`        | Read the function log, for example for a used-up quota                 |
+| `resend-unreachable`    | Try again, then read the function log                                  |
 
 If the email cannot go out, the form keeps the answers and offers the visitor's own email app or a
 call instead.

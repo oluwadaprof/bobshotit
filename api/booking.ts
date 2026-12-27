@@ -1,4 +1,8 @@
-import { EmailNotConfiguredError, sendBooking } from '../server/booking/send-booking.js';
+import {
+  BookingEmailError,
+  isEmailConfigured,
+  sendBooking,
+} from '../server/booking/send-booking.js';
 import { bookingPayloadSchema } from '../src/modules/booking/schema/booking-schema.js';
 
 const LONGEST_BODY = 5_000;
@@ -22,6 +26,9 @@ const readJson = async (request: Request): Promise<unknown> => {
   }
 };
 
+/** Open /api/booking in a browser to see whether this deployment has its Resend key. */
+export const GET = (): Response => reply(200, { emailReady: isEmailConfigured() });
+
 export const POST = async (request: Request): Promise<Response> => {
   if (!isFromThisSite(request)) return reply(403, { error: 'Wrong origin' });
 
@@ -36,6 +43,7 @@ export const POST = async (request: Request): Promise<Response> => {
     return reply(200, { sent: true });
   } catch (error) {
     console.error('Booking email failed:', error);
-    return reply(error instanceof EmailNotConfiguredError ? 503 : 502, { error: 'Not sent' });
+    const reason = error instanceof BookingEmailError ? error.problem : 'resend-unreachable';
+    return reply(reason === 'key-missing' ? 503 : 502, { error: 'Not sent', reason });
   }
 };
